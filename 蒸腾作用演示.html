@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>植物蒸腾作用交互演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            position: relative;
+            width: 900px;
+            height: 700px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        .plant-container {
+            position: relative;
+            width: 100%;
+            height: 85%;
+            background: linear-gradient(180deg, #e8f5e8 0%, #c8e6c9 100%);
+        }
+        
+        /* 土壤样式 */
+        .soil {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 120px;
+            background: linear-gradient(0deg, #8d6e63 0%, #5d4037 100%);
+            border-radius: 50% 50% 0 0;
+        }
+        
+        /* 根部样式 - 侧根结构翻转 */
+        .root-system {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 150px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .root {
+            position: absolute;
+            background: #8d6e63;
+            border-radius: 5px;
+        }
+        
+        .main-root {
+            width: 15px;
+            height: 120px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .side-root {
+            width: 8px;
+        }
+        
+        /* 侧根结构翻转 */
+        .root-1 { height: 80px; bottom: 20px; left: 70%; transform: rotate(20deg); }
+        .root-2 { height: 60px; bottom: 40px; left: 30%; transform: rotate(-20deg); }
+        .root-3 { height: 50px; bottom: 60px; left: 80%; transform: rotate(30deg); }
+        .root-4 { height: 70px; bottom: 30px; left: 20%; transform: rotate(-25deg); }
+        
+        /* 茎部样式 - 棕色 */
+        .stem {
+            position: absolute;
+            width: 20px;
+            height: 300px;
+            background: linear-gradient(90deg, #8B4513 0%, #A0522D 100%);
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 10px;
+            z-index: 2;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        /* 只保留一根茎和叶片的连接线 */
+        .stem-connection {
+            position: absolute;
+            background: #8B4513;
+            border-radius: 2px;
+            z-index: 1;
+            transform-origin: 0 0;
+        }
+        
+        .connection-2 {
+            width: 60px;
+            height: 4px;
+            top: 160px;
+            left: 50%;
+            transform: translateX(-50%) rotate(25deg);
+        }
+        
+        .water-flow {
+            position: absolute;
+            width: 8px;
+            height: 0;
+            background: linear-gradient(90deg, #2196f3 0%, #64b5f6 100%);
+            bottom: 120px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 4px;
+            opacity: 0;
+            z-index: 3;
+        }
+        
+        /* 叶片样式 - 最右边的叶片继续向左边移动 */
+        .leaf {
+            position: absolute;
+            background: linear-gradient(135deg, #4caf50 0%, #81c784 100%);
+            border-radius: 50% 0 50% 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 3;
+        }
+        
+        .leaf-1 {
+            width: 120px;
+            height: 80px;
+            top: 150px;
+            left: 35%;
+            transform: rotate(-20deg);
+        }
+        
+        .leaf-2 {
+            width: 100px;
+            height: 70px;
+            top: 200px;
+            left: 50%;
+            transform: rotate(15deg) scaleX(-1);
+        }
+        
+        .leaf-3 {
+            width: 90px;
+            height: 60px;
+            top: 100px;
+            left: 45%;
+            transform: rotate(25deg);
+        }
+        
+        /* 气孔样式 */
+        .stoma {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #000;
+            border-radius: 50%;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .stoma-1 { top: 20px; left: 30px; }
+        .stoma-2 { top: 40px; left: 60px; }
+        .stoma-3 { top: 15px; left: 80px; }
+        
+        /* 水蒸气样式 - 增强效果 */
+        .vapor {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        /* 水滴样式 - 向左移动 */
+        .water-drop {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, #2196f3 0%, #64b5f6 100%);
+            border-radius: 50% 50% 50% 0;
+            opacity: 0;
+            z-index: 4;
+        }
+        
+        /* 控制面板样式 */
+        .control-panel {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 15%;
+            background: #f5f5f5;
+            padding: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+        
+        .timeline {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .timeline::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #2196f3;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .timeline::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            background: #2196f3;
+            border-radius: 50%;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .stage-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .stage-label {
+            padding: 5px 15px;
+            background: #e3f2fd;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .stage-label.active {
+            background: #2196f3;
+            color: white;
+        }
+        
+        .instructions {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #888;
+        }
+        
+        /* 动画关键帧 - 增强水蒸气效果 */
+        @keyframes vaporRise {
+            0% {
+                transform: translateY(0) scale(0.8);
+                opacity: 0.9;
+            }
+            50% {
+                transform: translateY(-20px) scale(1.1);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-40px) scale(1.3);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes waterPulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+        
+        .root-system:hover {
+            transform: translateX(-50%) scale(1.05);
+        }
+        
+        .stem:hover {
+            transform: translateX(-50%) scale(1.05);
+        }
+        
+        .leaf:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="plant-container">
+            <!-- 土壤 -->
+            <div class="soil"></div>
+            
+            <!-- 根部系统 -->
+            <div class="root-system" id="rootSystem">
+                <div class="root main-root"></div>
+                <div class="root side-root root-1"></div>
+                <div class="root side-root root-2"></div>
+                <div class="root side-root root-3"></div>
+                <div class="root side-root root-4"></div>
+            </div>
+            
+            <!-- 茎部 -->
+            <div class="stem" id="stem"></div>
+            
+            <!-- 只保留一根茎和叶片的连接线 -->
+            <div class="stem-connection connection-2"></div>
+            
+            <div class="water-flow" id="waterFlow"></div>
+            
+            <!-- 叶片 -->
+            <div class="leaf leaf-1" id="leaf1">
+                <div class="stoma stoma-1"></div>
+                <div class="stoma stoma-2"></div>
+                <div class="stoma stoma-3"></div>
+            </div>
+            
+            <div class="leaf leaf-2" id="leaf2">
+                <div class="stoma stoma-1"></div>
+                <div class="stoma stoma-2"></div>
+            </div>
+            
+            <div class="leaf leaf-3" id="leaf3">
+                <div class="stoma stoma-1"></div>
+                <div class="stoma stoma-2"></div>
+            </div>
+        </div>
+        
+        <!-- 控制面板 -->
+        <div class="control-panel">
+            <input type="range" min="0" max="100" value="0" class="timeline" id="timeline">
+            <div class="stage-labels">
+                <div class="stage-label" id="stage1">水分吸收</div>
+                <div class="stage-label" id="stage2">茎部运输</div>
+                <div class="stage-label" id="stage3">蒸腾散失</div>
+            </div>
+            <div class="instructions">
+                点击根部开始吸水 | 点击茎部运输水分 | 点击叶片查看蒸腾 | 拖动进度条控制过程
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const rootSystem = document.getElementById('rootSystem');
+            const stem = document.getElementById('stem');
+            const waterFlow = document.getElementById('waterFlow');
+            const timeline = document.getElementById('timeline');
+            const leaves = document.querySelectorAll('.leaf');
+            const stageLabels = document.querySelectorAll('.stage-label');
+            
+            let currentStage = 0;
+            
+            // 创建水滴 - 向左移动
+            function createWaterDrops() {
+                const plantContainer = document.querySelector('.plant-container');
+                for (let i = 0; i < 8; i++) {
+                    const drop = document.createElement('div');
+                    drop.className = 'water-drop';
+                    // 向左移动水滴位置
+                    drop.style.left = `${40 + (i % 4) * 8}%`; // 从45%改为40%
+                    drop.style.bottom = `${10 + Math.floor(i / 4) * 5}%`;
+                    plantContainer.appendChild(drop);
+                }
+            }
+            
+            // 根部点击事件 - 水分吸收
+            rootSystem.addEventListener('click', function() {
+                startAbsorption();
+            });
+            
+            // 茎部点击事件 - 水分运输
+            stem.addEventListener('click', function() {
+                startTransport();
+            });
+            
+            // 叶片点击事件 - 蒸腾作用
+            leaves.forEach(leaf => {
+                leaf.addEventListener('click', function() {
+                    showTranspiration(this);
+                });
+            });
+            
+            // 进度条控制
+            timeline.addEventListener('input', function() {
+                handleTimelineChange(parseInt(this.value));
+            });
+            
+            // 开始水分吸收
+            function startAbsorption() {
+                currentStage = 1;
+                updateStageLabels();
+                
+                // 重置水滴位置
+                const drops = document.querySelectorAll('.water-drop');
+                drops.forEach((drop, index) => {
+                    drop.style.opacity = '0';
+                    drop.style.bottom = `${10 + Math.floor(index / 4) * 5}%`;
+                });
+                
+                // 播放吸收动画
+                drops.forEach((drop, index) => {
+                    setTimeout(() => {
+                        drop.style.opacity = '1';
+                        drop.style.transition = 'all 2s ease-in-out';
+                        drop.style.bottom = '120px';
+                        drop.style.animation = 'waterPulse 1s infinite';
+                    }, index * 300);
+                });
+            }
+            
+            // 开始茎部运输 - 确保每次点击都有自下而上的效果
+            function startTransport() {
+                currentStage = 2;
+                updateStageLabels();
+                
+                // 重置水流高度和透明度
+                waterFlow.style.height = '0';
+                waterFlow.style.opacity = '0';
+                waterFlow.style.transition = 'none';
+                
+                // 强制重绘
+                void waterFlow.offsetWidth;
+                
+                // 播放运输动画
+                setTimeout(() => {
+                    waterFlow.style.transition = 'height 3s ease-in-out';
+                    waterFlow.style.opacity = '1';
+                    waterFlow.style.height = '300px';
+                }, 50);
+                
+                setTimeout(() => {
+                    currentStage = 3;
+                    updateStageLabels();
+                }, 3000);
+            }
+            
+            // 显示蒸腾作用 - 增强水蒸气效果
+            function showTranspiration(leaf) {
+                currentStage = 3;
+                updateStageLabels();
+                
+                // 重置气孔状态
+                const stomata = leaf.querySelectorAll('.stoma');
+                stomata.forEach(stoma => {
+                    stoma.style.opacity = '0';
+                });
+                
+                // 显示气孔
+                stomata.forEach(stoma => {
+                    stoma.style.opacity = '1';
+                });
+                
+                // 创建增强的水蒸气效果
+                createEnhancedVaporEffect(leaf);
+            }
+            
+            // 创建增强的水蒸气效果
+            function createEnhancedVaporEffect(leaf) {
+                const rect = leaf.getBoundingClientRect();
+                const plantRect = document.querySelector('.plant-container').getBoundingClientRect();
+                
+                // 清除现有水蒸气
+                const existingVapors = document.querySelectorAll('.vapor');
+                existingVapors.forEach(vapor => {
+                    if (vapor.parentNode) {
+                        vapor.parentNode.removeChild(vapor);
+                    }
+                });
+                
+                // 增加水蒸气数量和大小
+                for (let i = 0; i < 6; i++) { // 从3个增加到6个
+                    setTimeout(() => {
+                        for (let j = 0; j < 2; j++) { // 每次创建2个水蒸气
+                            const vapor = document.createElement('div');
+                            vapor.className = 'vapor';
+                            // 增加水蒸气大小
+                            vapor.style.width = `${12 + Math.random() * 12}px`; // 从8px增加到12px
+                            vapor.style.height = vapor.style.width;
+                            vapor.style.left = `${rect.left - plantRect.left + Math.random() * rect.width}px`;
+                            vapor.style.top = `${rect.top - plantRect.top}px`;
+                            
+                            document.querySelector('.plant-container').appendChild(vapor);
+                            vapor.style.animation = `vaporRise ${3 + Math.random() * 2}s ease-in forwards`; // 延长持续时间
+                            
+                            setTimeout(() => {
+                                if (vapor.parentNode) {
+                                    vapor.parentNode.removeChild(vapor);
+                                }
+                            }, 5000); // 延长存在时间
+                        }
+                    }, i * 600); // 增加间隔时间
+                }
+            }
+            
+            // 处理进度条变化
+            function handleTimelineChange(value) {
+                if (value <= 33) {
+                    currentStage = 1;
+                    showAbsorptionStage(value / 33);
+                } else if (value <= 66) {
+                    currentStage = 2;
+                    showTransportStage((value - 33) / 33);
+                } else {
+                    currentStage = 3;
+                    showTranspirationStage((value - 66) / 34);
+                }
+                
+                updateStageLabels();
+            }
+            
+            // 显示吸收阶段
+            function showAbsorptionStage(progress) {
+                const drops = document.querySelectorAll('.water-drop');
+                const visibleCount = Math.floor(drops.length * progress);
+                
+                drops.forEach((drop, index) => {
+                    if (index < visibleCount) {
+                        drop.style.opacity = '1';
+                        drop.style.bottom = `${120 + (1 - progress) * 50}px`;
+                    } else {
+                        drop.style.opacity = '0';
+                    }
+                });
+            }
+            
+            // 显示运输阶段
+            function showTransportStage(progress) {
+                waterFlow.style.opacity = '1';
+                waterFlow.style.height = `${300 * progress}px`;
+            }
+            
+            // 显示蒸腾阶段
+            function showTranspirationStage(progress) {
+                const leaves = document.querySelectorAll('.leaf');
+                leaves.forEach(leaf => {
+                    const stomata = leaf.querySelectorAll('.stoma');
+                    stomata.forEach(stoma => {
+                        stoma.style.opacity = progress > 0.5 ? '1' : '0';
+                    });
+                });
+            }
+            
+            // 更新阶段标签
+            function updateStageLabels() {
+                stageLabels.forEach((label, index) => {
+                    if (index + 1 === currentStage) {
+                        label.classList.add('active');
+                    } else {
+                        label.classList.remove('active');
+                    }
+                });
+                
+                timeline.value = currentStage === 1 ? 0 : currentStage === 2 ? 50 : 100;
+            }
+            
+            // 初始化创建水滴
+            createWaterDrops();
+        });
+    </script>
+</body>
+</html>
